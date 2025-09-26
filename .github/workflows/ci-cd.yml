@@ -1,0 +1,125 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.16.0'
+        channel: 'stable'
+    
+    - name: Install dependencies
+      run: flutter pub get
+    
+    - name: Run tests
+      run: flutter test
+    
+    - name: Analyze code
+      run: flutter analyze
+    
+    - name: Check formatting
+      run: flutter format --dry-run --set-exit-if-changed .
+
+  build-ios:
+    runs-on: macos-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.16.0'
+        channel: 'stable'
+    
+    - name: Install dependencies
+      run: flutter pub get
+    
+    - name: Build iOS
+      run: |
+        flutter build ios --release --no-codesign
+    
+    - name: Archive iOS build
+      uses: actions/upload-artifact@v3
+      with:
+        name: ios-build
+        path: build/ios/iphoneos/Runner.app
+
+  build-android:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Java
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'zulu'
+        java-version: '17'
+    
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.16.0'
+        channel: 'stable'
+    
+    - name: Install dependencies
+      run: flutter pub get
+    
+    - name: Build Android APK
+      run: flutter build apk --release
+    
+    - name: Build Android App Bundle
+      run: flutter build appbundle --release
+    
+    - name: Archive Android builds
+      uses: actions/upload-artifact@v3
+      with:
+        name: android-builds
+        path: |
+          build/app/outputs/flutter-apk/app-release.apk
+          build/app/outputs/bundle/release/app-release.aab
+
+  deploy-firebase:
+    runs-on: ubuntu-latest
+    needs: [build-ios, build-android]
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Download iOS build
+      uses: actions/download-artifact@v3
+      with:
+        name: ios-build
+    
+    - name: Download Android builds
+      uses: actions/download-artifact@v3
+      with:
+        name: android-builds
+    
+    - name: Deploy to Firebase Hosting (if web version exists)
+      run: |
+        echo "Firebase deployment would happen here"
+        echo "Configure Firebase CLI and deploy your app"
+    
+    - name: Notify deployment
+      run: |
+        echo "Build artifacts are ready for deployment"
+        echo "iOS: Runner.app"
+        echo "Android: app-release.apk and app-release.aab"
