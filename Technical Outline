@@ -1,0 +1,17 @@
+We will be using the following tools for the development of our mobile app:
+
+Front-end stack:
+UI Framework: Flutter (Dart)
+State Management: Riverpod
+
+Back-end stack:
+Database: Firebase Firestore
+Authentication: Firebase Auth
+Computer Vision AI: MobileSAM and YOLO
+
+Our product will require the following functions as a minimum viable product:
+
+A computer vision model that accurately detects and displays a small list (about 10 items) of simple foods (i.e rice and vegetables) and its calorie count and nutrients (using MobileSAM),
+A configurable profile and dietary preferences page (complete with height, weight, and what attributes of dieting are being prioritized), and
+A heuristic algorithm for finding the best possible meal plan a user can have according to their personal preferences, along with a recipe database with at least 20 recipes.
+  
